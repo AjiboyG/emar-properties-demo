@@ -71,7 +71,7 @@ export default function CurrencySwitch({ label = 'Display currency' }) {
           transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
           aria-hidden="true"
         >
-          <Icon name="chevron-down" size={14} />
+          <Icon name="chevron-down" size={11} />
         </motion.span>
       </motion.button>
 

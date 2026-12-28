@@ -1009,10 +1009,10 @@ input[type='date'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 40px;
-  padding: 0 10px 0 8px;
-  border-radius: 9px;
+  gap: 3px;
+  min-height: 32px;
+  padding: 0 6px 0 4px;
+  border-radius: 7px;
   border: 1px solid var(--border);
   background: var(--ice);
   color: var(--ocean);
@@ -1023,18 +1023,18 @@ input[type='date'] {
 .currency-dropdown.is-open .currency-trigger {
   background: var(--white);
   border-color: var(--cerulean);
-  box-shadow: 0 8px 20px -14px rgba(2, 25, 37, 0.36);
+  box-shadow: 0 6px 16px -12px rgba(2, 25, 37, 0.36);
 }
 
 .currency-symbol-icon {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
   background: var(--white);
   border: 1px solid var(--border);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1;
   color: var(--ocean);
@@ -1054,12 +1054,12 @@ input[type='date'] {
 
 .currency-menu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 7px);
   right: 0;
   z-index: 110;
-  min-width: 224px;
-  padding: 6px;
-  border-radius: 12px;
+  min-width: 210px;
+  padding: 5px;
+  border-radius: 11px;
   border: 1px solid var(--border);
   background: var(--white);
   box-shadow: 0 22px 54px -22px rgba(2, 25, 37, 0.42), 0 4px 12px -6px rgba(2, 25, 37, 0.12);
@@ -1070,9 +1070,9 @@ input[type='date'] {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 8px;
+  gap: 9px;
+  padding: 8px 9px;
+  border-radius: 7px;
   text-align: left;
   color: var(--ink);
   transition: background-color 0.16s ease, color 0.16s ease;
@@ -1090,13 +1090,13 @@ input[type='date'] {
 .currency-option-icon {
   display: inline-grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--ice);
   border: 1px solid var(--border);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--ocean);
 }
@@ -6501,12 +6501,12 @@ a.stat-card:hover {
   }
 
   .currency-trigger {
-    min-height: 44px;
-    padding: 0 9px 0 7px;
+    min-height: 34px;
+    padding: 0 6px 0 4px;
   }
 
   .currency-menu {
-    min-width: 212px;
+    min-width: 204px;
     max-width: calc(100vw - 28px);
   }
 

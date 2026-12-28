@@ -190,7 +190,7 @@ export default function Listings() {
                 Search
               </button>
             </form>
-            <div className="chip-row chip-row-scroll" role="group" aria-label="Filter by property type">
+            <div className="type-filter-grid" role="group" aria-label="Filter by property type">
               <button
                 type="button"
                 className={`filter-chip ${!category ? 'is-active' : ''}`}

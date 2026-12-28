@@ -179,9 +179,7 @@ export default function PropertyDetail() {
                 <h1 className="detail-title">{listing.title}</h1>
                 <p className="detail-loc">
                   <Icon name="pin" size={17} />
-                  <span>
-                    {listingArea(listing)}, {listing.city}
-                  </span>
+                  <span>{listingArea(listing, { includeCity: true })}</span>
                 </p>
               </div>
               <div className="detail-actions">

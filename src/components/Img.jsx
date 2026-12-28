@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { sized } from '../lib/format.js';
 
 // Generated navy and cerulean blueprint used whenever a remote photo fails.
@@ -22,8 +22,13 @@ const BLUEPRINT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200
 
 export const BLUEPRINT_IMAGE = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(BLUEPRINT_SVG)}`;
 
-export default function Img({ src, alt = '', width = 800, className = '', eager = false, ...rest }) {
+export default function Img({ src, alt = '', width = 800, className = '', eager = true, ...rest }) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
   const useFallback = failed || !src;
   return (
     <img
@@ -31,7 +36,7 @@ export default function Img({ src, alt = '', width = 800, className = '', eager 
       alt={alt}
       className={className}
       loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
+      decoding="sync"
       onError={() => {
         if (!failed) setFailed(true);
       }}

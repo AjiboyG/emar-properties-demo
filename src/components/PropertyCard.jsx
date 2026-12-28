@@ -13,14 +13,13 @@ export default function PropertyCard({ listing, variant = 'grid' }) {
   return (
     <article className={`pcard pcard-${variant}`}>
       <div className="pcard-media">
-        <Link to={href} aria-label={`View ${listing.title}`} className="pcard-media-link">
-          <Img
-            src={listing.photos[0]}
-            alt={listing.title}
-            width={variant === 'list' ? 640 : 720}
-            className="pcard-img"
-          />
-        </Link>
+        <Img
+          src={listing.photos[0]}
+          alt={listing.title}
+          width={variant === 'list' ? 640 : 720}
+          className="pcard-img"
+        />
+        <span className="pcard-media-scrim" aria-hidden="true" />
         <span className={`pill pill-${pill.tone}`}>{pill.label}</span>
         <button
           type="button"
@@ -32,6 +31,11 @@ export default function PropertyCard({ listing, variant = 'grid' }) {
         >
           <Icon name="heart" size={18} filled={isSaved} />
         </button>
+        {listing.titleDocument && (
+          <span className="pcard-doc-tag" aria-label={`Title document: ${listing.titleDocument}`}>
+            {listing.titleDocument}
+          </span>
+        )}
       </div>
       <div className="pcard-body">
         <p className="pcard-loc">
@@ -39,30 +43,47 @@ export default function PropertyCard({ listing, variant = 'grid' }) {
           <span>{listingArea(listing)}</span>
         </p>
         <h3 className="pcard-title">
-          <Link to={href}>{listing.title}</Link>
+          <Link to={href} className="pcard-link">
+            {listing.title}
+          </Link>
         </h3>
         <p className="pcard-price">{formatPrice(listing, ui.currency, settings.rates)}</p>
         <ul className="pcard-specs" aria-label="Key details">
           {listing.beds > 0 && (
             <li>
-              <Icon name="bed" size={16} />
-              <span>{listing.beds} beds</span>
+              <Icon name="bed" size={15} />
+              <span>
+                {listing.beds}
+                <span className="pcard-spec-word"> beds</span>
+                <span className="pcard-spec-abbr" aria-hidden="true"> bd</span>
+              </span>
             </li>
           )}
           {listing.baths > 0 && (
             <li>
-              <Icon name="bath" size={16} />
-              <span>{listing.baths} baths</span>
+              <Icon name="bath" size={15} />
+              <span>
+                {listing.baths}
+                <span className="pcard-spec-word"> baths</span>
+                <span className="pcard-spec-abbr" aria-hidden="true"> ba</span>
+              </span>
             </li>
           )}
           <li>
-            <Icon name="area" size={16} />
-            <span>{Number(listing.sqm).toLocaleString('en-US')} sqm</span>
+            <Icon name="area" size={15} />
+            <span>
+              {Number(listing.sqm).toLocaleString('en-US')}
+              <span className="pcard-spec-word"> sqm</span>
+              <span className="pcard-spec-abbr" aria-hidden="true"> m²</span>
+            </span>
           </li>
           {listing.parking > 0 && (
-            <li>
-              <Icon name="car" size={16} />
-              <span>{listing.parking} parking</span>
+            <li className="pcard-spec-parking">
+              <Icon name="car" size={15} />
+              <span>
+                {listing.parking}
+                <span className="pcard-spec-word"> parking</span>
+              </span>
             </li>
           )}
         </ul>

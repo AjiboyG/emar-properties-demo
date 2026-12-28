@@ -1,9 +1,9 @@
 // Default demo data for the showcase. Everything here is illustrative and
 // stored in localStorage through store.js so a real backend can replace it.
 
-const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=80`;
+const photo = (id) => `images/photo-${id}.jpg`;
 
-// Verified Unsplash CDN photo ids.
+// Locally bundled verified photography (under public/images).
 const P = {
   villaPoolDusk: '1613490493576-7fde63acd811',
   whiteVillaPool: '1600596542815-ffad4c1539a9',

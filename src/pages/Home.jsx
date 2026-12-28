@@ -145,10 +145,10 @@ export default function Home() {
         <SearchDock />
       </div>
 
-      {/* Lifestyle strip */}
+      {/* Lifestyle grid */}
       <section className="lifestyle-strip" aria-label="Browse by lifestyle">
         <div className="container">
-          <div className="lifestyle-scroll">
+          <div className="lifestyle-grid">
             {LIFESTYLE.map((item) => (
               <Link key={item.label} to={item.to} className="lifestyle-item">
                 <span className="lifestyle-icon">
@@ -170,7 +170,7 @@ export default function Home() {
           <div className="container">
             <div className="spotlight">
               <div className="spotlight-media">
-                <Img src={flagship.photos[0]} alt={flagship.title} width={1100} className="spotlight-img" />
+                <Img src={flagship.photos[0]} alt={flagship.title} width={1100} className="spotlight-img" eager />
                 <span className={`pill pill-${listingPill(flagship).tone} spotlight-pill`}>{listingPill(flagship).label}</span>
                 <span className="spotlight-ref">{flagship.id}</span>
               </div>

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import PropertyCard from '../components/PropertyCard.jsx';
 import Icon from '../lib/icons.jsx';
 import { toggleSaved, useStore } from '../data/store.js';
-import { formatMoney, formatPrice, transactionLabel } from '../lib/format.js';
+import { formatMoney, formatPrice, listingArea, transactionLabel } from '../lib/format.js';
 
 export default function Saved() {
   const { listings, saved, ui, settings } = useStore();
@@ -22,7 +22,7 @@ export default function Saved() {
     { label: 'Price', render: (l) => formatPrice(l, ui.currency, rates) },
     { label: 'Status', render: (l) => statusLabel(l) },
     { label: 'Property type', render: (l) => l.type },
-    { label: 'Location', render: (l) => `${l.subArea}, ${l.location}` },
+    { label: 'Location', render: (l) => listingArea(l) },
     { label: 'Bedrooms', render: (l) => (l.beds > 0 ? l.beds : 'Not applicable') },
     { label: 'Bathrooms', render: (l) => (l.baths > 0 ? l.baths : 'Not applicable') },
     { label: 'Floor area', render: (l) => `${Number(l.sqm).toLocaleString('en-US')} sqm` },

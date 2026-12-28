@@ -4,7 +4,7 @@ import Img from './Img.jsx';
 import Icon from '../lib/icons.jsx';
 import { useStore } from '../data/store.js';
 import { LOCATION_CENTERS } from '../data/seed.js';
-import { CURRENCY_SYMBOLS, convertAmount, formatPrice } from '../lib/format.js';
+import { CURRENCY_SYMBOLS, convertAmount, formatPrice, listingArea } from '../lib/format.js';
 
 const MAP_LABELS = [
   { name: 'Lagos', x: 3, y: 5, kind: 'region' },
@@ -135,9 +135,7 @@ export default function MapView({ listings }) {
               <Img src={selected.photos[0]} alt={selected.title} width={520} />
             </Link>
             <div className="map-preview-body">
-              <p className="map-preview-loc">
-                {selected.subArea}, {selected.location}
-              </p>
+              <p className="map-preview-loc">{listingArea(selected)}</p>
               <h3>
                 <Link to={`/listings/${selected.id}`}>{selected.title}</Link>
               </h3>

@@ -1,6 +1,8 @@
 import { NavLink } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Icon from '../lib/icons.jsx';
 import { useStore } from '../data/store.js';
+import { SPRING_TACTILE } from './Motion.jsx';
 
 const TABS = [
   { to: '/', label: 'Home', icon: 'home', end: true },
@@ -23,7 +25,17 @@ export default function MobileTabBar() {
         >
           <span className="tabbar-icon">
             <Icon name={tab.icon} size={21} filled={tab.icon === 'heart' && saved.length > 0} />
-            {tab.icon === 'heart' && saved.length > 0 && <span className="tabbar-badge">{saved.length}</span>}
+            {tab.icon === 'heart' && saved.length > 0 && (
+              <motion.span
+                key={saved.length}
+                className="tabbar-badge"
+                initial={{ scale: 0.6 }}
+                animate={{ scale: 1 }}
+                transition={SPRING_TACTILE}
+              >
+                {saved.length}
+              </motion.span>
+            )}
           </span>
           <span>{tab.label}</span>
         </NavLink>

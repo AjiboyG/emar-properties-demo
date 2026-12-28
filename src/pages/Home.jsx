@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Img from '../components/Img.jsx';
 import SearchDock from '../components/SearchDock.jsx';
 import PropertyCard from '../components/PropertyCard.jsx';
@@ -9,6 +10,16 @@ import { useStore } from '../data/store.js';
 import { HERO_IMAGE, LAGOS_IMAGE, OFFPLAN_IMAGE, CURRENCY_NOTE } from '../data/seed.js';
 import { formatMoney, formatPrice, listingArea, listingPill } from '../lib/format.js';
 import { CtaBand } from '../components/Layout.jsx';
+import {
+  EASE_EDITORIAL,
+  HeroParallax,
+  MotionRouterLink,
+  ReactiveLink,
+  SPRING_SNAPPY,
+  ScrollReveal,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/Motion.jsx';
 
 const LIFESTYLE = [
   { label: 'Waterfront living', icon: 'pin', to: '/listings?q=waterfront', note: 'Lagoon and creek frontage' },
@@ -53,7 +64,7 @@ const CORRIDORS = [
     name: 'Maitama & Guzape',
     match: ['Maitama', 'Guzape'],
     to: '/listings?location=Maitama',
-    blurb: 'Diplomatic residences and hillside villas in Abuja\'s most settled districts.',
+    blurb: "Diplomatic residences and hillside villas in Abuja's most settled districts.",
     listingId: 'MT-01',
     className: 'bento-wide',
   },
@@ -114,20 +125,44 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero */}
+      {/* Hero with subtle scroll parallax */}
       <section className="hero">
-        <div className="hero-media" aria-hidden="true">
+        <HeroParallax className="hero-media">
           <Img src={HERO_IMAGE} alt="" width={1900} className="hero-img" eager />
           <div className="hero-scrim" />
-        </div>
+        </HeroParallax>
         <div className="container hero-inner">
-          <p className="eyebrow eyebrow-light">Lagos and Abuja · Nigeria</p>
-          <h1 className="hero-title">Architectural Living Across Nigeria&apos;s Prime Corridors</h1>
-          <p className="hero-text">
+          <motion.p
+            className="eyebrow eyebrow-light"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+          >
+            Lagos and Abuja · Nigeria
+          </motion.p>
+          <motion.h1
+            className="hero-title"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.68, delay: 0.08, ease: EASE_EDITORIAL }}
+          >
+            Architectural Living Across Nigeria&apos;s Prime Corridors
+          </motion.h1>
+          <motion.p
+            className="hero-text"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.64, delay: 0.16, ease: EASE_EDITORIAL }}
+          >
             A considered collection of villas, penthouses, serviced residences, commercial floors and titled land,
             presented with the detail that serious decisions deserve.
-          </p>
-          <div className="hero-meta">
+          </motion.p>
+          <motion.div
+            className="hero-meta"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.62, delay: 0.24, ease: EASE_EDITORIAL }}
+          >
             <span>
               <strong>{live.length}</strong> live listings
             </span>
@@ -137,20 +172,40 @@ export default function Home() {
             <span>
               <strong>{officeCount}</strong> {officeCount === 1 ? 'office' : 'offices'}
             </span>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      <div className="container dock-wrap">
+      <motion.div
+        className="container dock-wrap"
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.64, delay: 0.28, ease: EASE_EDITORIAL }}
+      >
         <SearchDock />
-      </div>
+      </motion.div>
 
       {/* Lifestyle grid */}
       <section className="lifestyle-strip" aria-label="Browse by lifestyle">
         <div className="container">
-          <div className="lifestyle-grid">
+          <StaggerGrid className="lifestyle-grid" stagger={0.045}>
             {LIFESTYLE.map((item) => (
-              <Link key={item.label} to={item.to} className="lifestyle-item">
+              <MotionRouterLink
+                key={item.label}
+                to={item.to}
+                className="lifestyle-item"
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.48, ease: EASE_EDITORIAL },
+                  },
+                }}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.97 }}
+                transition={SPRING_SNAPPY}
+              >
                 <span className="lifestyle-icon">
                   <Icon name={item.icon} size={20} />
                 </span>
@@ -158,9 +213,9 @@ export default function Home() {
                   <strong>{item.label}</strong>
                   <small>{item.note}</small>
                 </span>
-              </Link>
+              </MotionRouterLink>
             ))}
-          </div>
+          </StaggerGrid>
         </div>
       </section>
 
@@ -168,7 +223,7 @@ export default function Home() {
       {flagship && (
         <section className="section">
           <div className="container">
-            <div className="spotlight">
+            <ScrollReveal className="spotlight" y={28}>
               <div className="spotlight-media">
                 <Img src={flagship.photos[0]} alt={flagship.title} width={1100} className="spotlight-img" eager />
                 <span className={`pill pill-${listingPill(flagship).tone} spotlight-pill`}>{listingPill(flagship).label}</span>
@@ -213,16 +268,16 @@ export default function Home() {
                   ))}
                 </div>
                 <div className="btn-row">
-                  <Link to={`/listings/${flagship.id}`} className="btn btn-primary">
+                  <ReactiveLink to={`/listings/${flagship.id}`} className="btn btn-primary">
                     <span>View this residence</span>
                     <Icon name="arrow-right" size={17} />
-                  </Link>
-                  <Link to={`/listings/${flagship.id}?enquire=1`} className="btn btn-outline">
+                  </ReactiveLink>
+                  <ReactiveLink to={`/listings/${flagship.id}?enquire=1`} className="btn btn-outline">
                     Book a private viewing
-                  </Link>
+                  </ReactiveLink>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
       )}
@@ -230,39 +285,52 @@ export default function Home() {
       {/* Featured collection */}
       <section className="section section-ice">
         <div className="container">
-          <div className="section-head">
+          <ScrollReveal className="section-head" y={18}>
             <div>
               <p className="eyebrow">Featured collection</p>
               <h2 className="section-title">A short, edited list of available homes</h2>
             </div>
             <div className="seg-tabs" role="tablist" aria-label="Filter featured homes">
-              {FEATURED_TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={featuredTab === tab.id}
-                  className={`seg-tab ${featuredTab === tab.id ? 'is-active' : ''}`}
-                  onClick={() => setFeaturedTab(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              {FEATURED_TABS.map((tab) => {
+                const active = featuredTab === tab.id;
+                return (
+                  <motion.button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`seg-tab ${active ? 'is-active' : ''}`}
+                    onClick={() => setFeaturedTab(tab.id)}
+                    whileTap={{ scale: 0.95 }}
+                    transition={SPRING_SNAPPY}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="featured-tab-pill"
+                        className="seg-tab-pill"
+                        transition={SPRING_SNAPPY}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="motion-btn-label">{tab.label}</span>
+                  </motion.button>
+                );
+              })}
             </div>
-          </div>
+          </ScrollReveal>
 
           {visibleFeatured.length > 0 ? (
-            <div className="cards-grid">
-              {visibleFeatured.map((listing) => (
-                <PropertyCard key={listing.id} listing={listing} />
+            <div key={featuredTab} className="cards-grid">
+              {visibleFeatured.map((listing, idx) => (
+                <PropertyCard key={listing.id} listing={listing} index={idx} />
               ))}
             </div>
           ) : (
             <div className="empty-inline">
               <p>No featured listings match this filter right now. The full collection is one click away.</p>
-              <Link to="/listings" className="btn btn-outline">
+              <ReactiveLink to="/listings" className="btn btn-outline">
                 Browse all listings
-              </Link>
+              </ReactiveLink>
             </div>
           )}
 
@@ -280,7 +348,7 @@ export default function Home() {
       {/* Prime corridors bento */}
       <section className="section">
         <div className="container">
-          <div className="section-head">
+          <ScrollReveal className="section-head" y={18}>
             <div>
               <p className="eyebrow">Prime corridors</p>
               <h2 className="section-title">Four addresses that define the market</h2>
@@ -288,13 +356,26 @@ export default function Home() {
             <p className="section-note">
               Each corridor has its own rhythm, price band and document history. Start with the one that fits your plan.
             </p>
-          </div>
-          <div className="bento">
+          </ScrollReveal>
+          <StaggerGrid className="bento" stagger={0.07}>
             {CORRIDORS.map((corridor) => {
               const source = listingById(corridor.listingId);
               const count = live.filter((l) => corridor.match.includes(l.location)).length;
               return (
-                <Link key={corridor.key} to={corridor.to} className={`bento-card ${corridor.className}`}>
+                <MotionRouterLink
+                  key={corridor.key}
+                  to={corridor.to}
+                  className={`bento-card ${corridor.className}`}
+                  variants={{
+                    hidden: { opacity: 0, y: 22 },
+                    visible: {
+                      opacity: 1,
+                      y: 0,
+                      transition: { duration: 0.56, ease: EASE_EDITORIAL },
+                    },
+                  }}
+                  whileTap={{ scale: 0.985 }}
+                >
                   <Img
                     src={source?.photos[0]}
                     alt={corridor.name}
@@ -312,46 +393,46 @@ export default function Home() {
                       Explore corridor <Icon name="arrow-right" size={16} />
                     </span>
                   </span>
-                </Link>
+                </MotionRouterLink>
               );
             })}
-          </div>
+          </StaggerGrid>
         </div>
       </section>
 
       {/* Advisory and trust band */}
       <section className="advisory">
         <div className="container advisory-grid">
-          <div className="advisory-copy">
+          <ScrollReveal className="advisory-copy" y={22}>
             <p className="eyebrow eyebrow-light">Advisory and representation</p>
             <h2 className="section-title section-title-light">Quiet, rigorous advice from first viewing to final signature.</h2>
             <p className="advisory-text">
               Prime property in Lagos and Abuja rewards preparation. Our role is to narrow the search, test the facts
               and keep every party moving so you can decide with confidence.
             </p>
-            <Link to="/services" className="btn btn-light">
+            <ReactiveLink to="/services" className="btn btn-light">
               <span>Explore our services</span>
               <Icon name="arrow-right" size={17} />
-            </Link>
-          </div>
-          <div className="advisory-points">
+            </ReactiveLink>
+          </ScrollReveal>
+          <StaggerGrid className="advisory-points" stagger={0.07}>
             {TRUST_POINTS.map((point) => (
-              <div key={point.title} className="advisory-point">
+              <StaggerItem key={point.title} className="advisory-point" y={20}>
                 <span className="advisory-icon">
                   <Icon name={point.icon} size={20} />
                 </span>
                 <h3>{point.title}</h3>
                 <p>{point.text}</p>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </div>
       </section>
 
       {/* Transaction cost estimator */}
       <section className="section">
         <div className="container">
-          <div className="section-head">
+          <ScrollReveal className="section-head" y={18}>
             <div>
               <p className="eyebrow">Transaction cost estimator</p>
               <h2 className="section-title">Know the full figure before you commit</h2>
@@ -360,36 +441,38 @@ export default function Home() {
               Move the slider to see an illustrative breakdown for a purchase, a rental or a shortlet stay, shown in your
               selected currency.
             </p>
-          </div>
-          <Estimator />
+          </ScrollReveal>
+          <ScrollReveal y={24}>
+            <Estimator />
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Acquisition process */}
       <section className="section section-ice">
         <div className="container">
-          <div className="section-head">
+          <ScrollReveal className="section-head" y={18}>
             <div>
               <p className="eyebrow">How acquisition works</p>
               <h2 className="section-title">Four steps, clearly owned</h2>
             </div>
-          </div>
-          <ol className="process-grid">
+          </ScrollReveal>
+          <StaggerGrid as="ol" className="process-grid" stagger={0.08}>
             {STEPS.map((step, i) => (
-              <li key={step.title} className="process-step">
+              <StaggerItem as="li" key={step.title} className="process-step" y={20}>
                 <span className="process-num">{String(i + 1).padStart(2, '0')}</span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
-              </li>
+              </StaggerItem>
             ))}
-          </ol>
+          </StaggerGrid>
         </div>
       </section>
 
       {/* Off-plan spotlight */}
       <section className="section">
         <div className="container">
-          <div className="offplan">
+          <ScrollReveal className="offplan" y={26}>
             <div className="offplan-media">
               <Img src={OFFPLAN_IMAGE} alt="Illustrative off-plan residence with pool and terrace" width={1000} className="offplan-img" />
               <span className="offplan-tag">Illustrative development</span>
@@ -420,34 +503,34 @@ export default function Home() {
                 </div>
               </dl>
               <div className="btn-row">
-                <Link to="/contact?interest=Off-plan%20brochure" className="btn btn-primary">
+                <ReactiveLink to="/contact?interest=Off-plan%20brochure" className="btn btn-primary">
                   Request the brochure
-                </Link>
-                <Link to="/listings?location=Lekki%20Phase%201" className="btn btn-outline">
+                </ReactiveLink>
+                <ReactiveLink to="/listings?location=Lekki%20Phase%201" className="btn btn-outline">
                   See Lekki Phase 1 homes
-                </Link>
+                </ReactiveLink>
               </div>
               <p className="fine-print">
                 This development is illustrative and forms part of the demo. Plans, prices and dates are placeholders.
               </p>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Client quotes */}
       <section className="section section-ice">
         <div className="container">
-          <div className="section-head">
+          <ScrollReveal className="section-head" y={18}>
             <div>
               <p className="eyebrow">Client stories</p>
               <h2 className="section-title">What working with us feels like</h2>
             </div>
             <p className="section-note">Illustrative quotes written for this demo. They do not describe real clients.</p>
-          </div>
-          <div className="quote-grid">
+          </ScrollReveal>
+          <StaggerGrid className="quote-grid" stagger={0.08}>
             {QUOTES.map((item) => (
-              <figure key={item.name} className="quote-card">
+              <StaggerItem as="figure" key={item.name} className="quote-card" y={20}>
                 <span className="quote-mark" aria-hidden="true">
                   &ldquo;
                 </span>
@@ -456,16 +539,16 @@ export default function Home() {
                   <strong>{item.name}</strong>
                   <span>{item.role}</span>
                 </figcaption>
-              </figure>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </div>
       </section>
 
       {/* Closing CTA */}
       <section className="section">
         <div className="container">
-          <div className="spotlight spotlight-reverse">
+          <ScrollReveal className="spotlight spotlight-reverse" y={26}>
             <div className="spotlight-media spotlight-media-short">
               <Img src={LAGOS_IMAGE} alt="Lagos waterfront skyline at dusk" width={1000} className="spotlight-img" />
             </div>
@@ -477,16 +560,16 @@ export default function Home() {
                 most. We will come back with a shortlist, a cost view and the next sensible step.
               </p>
               <div className="btn-row">
-                <Link to="/contact" className="btn btn-primary">
+                <ReactiveLink to="/contact" className="btn btn-primary">
                   Contact an advisor
                   <Icon name="arrow-right" size={17} />
-                </Link>
-                <Link to="/listings" className="btn btn-outline">
+                </ReactiveLink>
+                <ReactiveLink to="/listings" className="btn btn-outline">
                   Browse listings
-                </Link>
+                </ReactiveLink>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 

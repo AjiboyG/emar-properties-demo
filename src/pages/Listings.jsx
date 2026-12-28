@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import PropertyCard from '../components/PropertyCard.jsx';
 import MapView from '../components/MapView.jsx';
 import Icon from '../lib/icons.jsx';
 import { useStore } from '../data/store.js';
-import { CATEGORIES, LOCATIONS, TITLE_DOCUMENTS } from '../data/seed.js';
-import { CURRENCY_NOTE } from '../data/seed.js';
+import { CATEGORIES, LOCATIONS, TITLE_DOCUMENTS, CURRENCY_NOTE } from '../data/seed.js';
 import { formatMoney } from '../lib/format.js';
+import { EASE_EDITORIAL, ReactiveButton, SPRING_SNAPPY } from '../components/Motion.jsx';
 
 const SORTS = [
   { id: 'featured', label: 'Featured first' },
@@ -163,19 +164,24 @@ export default function Listings() {
   return (
     <>
       <section className="page-hero page-hero-compact">
-        <div className="container">
+        <motion.div
+          className="container"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.52, ease: EASE_EDITORIAL }}
+        >
           <p className="eyebrow">The collection</p>
           <h1 className="page-title">Find your next address</h1>
           <p className="page-intro">
             {listings.filter((l) => l.status === 'live').length} live listings across Lagos and Abuja, from lagoon-front
             villas to titled land. Filter by corridor, type, documents or budget.
           </p>
-        </div>
+        </motion.div>
       </section>
 
       <section className="listings-section">
         <div className="container">
-          {/* Search and type chips */}
+          {/* Search and type grid */}
           <div className="listings-top">
             <form className="search-box" onSubmit={submitSearch} role="search">
               <Icon name="search" size={19} />
@@ -186,41 +192,66 @@ export default function Listings() {
                 placeholder="Search by title, estate, corridor or reference"
                 aria-label="Search listings"
               />
-              <button type="submit" className="btn btn-primary btn-sm">
+              <ReactiveButton type="submit" className="btn btn-primary btn-sm">
                 Search
-              </button>
+              </ReactiveButton>
             </form>
             <div className="type-filter-grid" role="group" aria-label="Filter by property type">
-              <button
+              <motion.button
                 type="button"
                 className={`filter-chip ${!category ? 'is-active' : ''}`}
                 aria-pressed={!category}
                 onClick={() => setCategory('')}
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.96 }}
+                transition={SPRING_SNAPPY}
               >
-                All types
-              </button>
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className={`filter-chip ${category === cat.id ? 'is-active' : ''}`}
-                  aria-pressed={category === cat.id}
-                  onClick={() => setCategory(category === cat.id ? '' : cat.id)}
-                >
-                  {cat.label}
-                </button>
-              ))}
+                {!category && (
+                  <motion.span
+                    layoutId="type-chip-bg"
+                    className="type-chip-bg"
+                    transition={SPRING_SNAPPY}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="motion-btn-label">All types</span>
+              </motion.button>
+              {CATEGORIES.map((cat) => {
+                const active = category === cat.id;
+                return (
+                  <motion.button
+                    key={cat.id}
+                    type="button"
+                    className={`filter-chip ${active ? 'is-active' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => setCategory(active ? '' : cat.id)}
+                    whileHover={{ y: -1.5 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={SPRING_SNAPPY}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="type-chip-bg"
+                        className="type-chip-bg"
+                        transition={SPRING_SNAPPY}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="motion-btn-label">{cat.label}</span>
+                  </motion.button>
+                );
+              })}
             </div>
           </div>
 
           {/* Toolbar */}
           <div className="listings-toolbar">
             <div className="toolbar-left">
-              <button type="button" className="btn btn-outline btn-sm filter-trigger" onClick={() => setDrawerOpen(true)}>
+              <ReactiveButton type="button" className="btn btn-outline btn-sm filter-trigger" onClick={() => setDrawerOpen(true)}>
                 <Icon name="filter" size={17} />
                 <span>Filters</span>
                 {activeFilterCount > 0 && <span className="count-badge count-badge-dark">{activeFilterCount}</span>}
-              </button>
+              </ReactiveButton>
               <p className="result-count" role="status" aria-live="polite">
                 <strong>{filtered.length}</strong> {filtered.length === 1 ? 'property' : 'properties'}
               </p>
@@ -240,19 +271,34 @@ export default function Listings() {
                 </span>
               </label>
               <div className="view-toggle" role="group" aria-label="Change layout">
-                {VIEWS.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    className={`view-btn ${view === v.id ? 'is-active' : ''}`}
-                    aria-pressed={view === v.id}
-                    aria-label={v.label}
-                    title={v.label}
-                    onClick={() => setParam('view', v.id === 'grid' ? '' : v.id)}
-                  >
-                    <Icon name={v.icon} size={18} />
-                  </button>
-                ))}
+                {VIEWS.map((v) => {
+                  const active = view === v.id;
+                  return (
+                    <motion.button
+                      key={v.id}
+                      type="button"
+                      className={`view-btn ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
+                      aria-label={v.label}
+                      title={v.label}
+                      onClick={() => setParam('view', v.id === 'grid' ? '' : v.id)}
+                      whileTap={{ scale: 0.92 }}
+                      transition={SPRING_SNAPPY}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="view-pill-bg"
+                          className="view-pill-bg"
+                          transition={SPRING_SNAPPY}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="motion-btn-label">
+                        <Icon name={v.icon} size={18} />
+                      </span>
+                    </motion.button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -261,11 +307,19 @@ export default function Listings() {
             <div className="active-filters">
               <span className="active-filters-label">Active filters</span>
               {activeChips.map((chip) => (
-                <button key={chip.key} type="button" className="active-chip" onClick={() => setParam(chip.key, '')}>
+                <motion.button
+                  key={chip.key}
+                  type="button"
+                  className="active-chip"
+                  onClick={() => setParam(chip.key, '')}
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.95 }}
+                  transition={SPRING_SNAPPY}
+                >
                   <span>{chip.label}</span>
                   <Icon name="close" size={13} />
                   <span className="sr-only">Remove filter</span>
-                </button>
+                </motion.button>
               ))}
               <button type="button" className="text-link text-link-sm" onClick={resetAll}>
                 Reset all
@@ -284,16 +338,16 @@ export default function Listings() {
                 Try a wider budget, another corridor or fewer filters. The full collection covers eight prime corridors
                 across Lagos and Abuja.
               </p>
-              <button type="button" className="btn btn-primary" onClick={resetAll}>
+              <ReactiveButton type="button" className="btn btn-primary" onClick={resetAll}>
                 Reset filters
-              </button>
+              </ReactiveButton>
             </div>
           ) : view === 'map' ? (
             <MapView listings={filtered} />
           ) : (
             <div className={view === 'list' ? 'cards-list' : 'cards-grid'}>
-              {filtered.map((listing) => (
-                <PropertyCard key={listing.id} listing={listing} variant={view === 'list' ? 'list' : 'grid'} />
+              {filtered.map((listing, idx) => (
+                <PropertyCard key={listing.id} listing={listing} variant={view === 'list' ? 'list' : 'grid'} index={idx} />
               ))}
             </div>
           )}
@@ -310,97 +364,126 @@ export default function Listings() {
       </section>
 
       {/* Filter drawer */}
-      {drawerOpen && (
-        <div className="drawer-layer">
-          <button type="button" className="drawer-backdrop" aria-label="Close filters" onClick={() => setDrawerOpen(false)} />
-          <aside className="drawer" role="dialog" aria-modal="true" aria-label="Filter listings">
-            <div className="drawer-head">
-              <h2>Refine results</h2>
-              <button type="button" className="icon-btn" aria-label="Close filters" onClick={() => setDrawerOpen(false)}>
-                <Icon name="close" size={20} />
-              </button>
-            </div>
-            <div className="drawer-body">
-              <label className="field">
-                <span className="field-label">Location</span>
-                <span className="select-wrap">
-                  <select value={location} onChange={(e) => setParam('location', e.target.value)}>
-                    <option value="">All locations</option>
-                    {LOCATIONS.map((loc) => (
-                      <option key={loc} value={loc}>
-                        {loc}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chevron-down" size={16} />
-                </span>
-              </label>
-
-              <label className="field">
-                <span className="field-label">Property type</span>
-                <span className="select-wrap">
-                  <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                    <option value="">All types</option>
-                    {CATEGORIES.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.label}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chevron-down" size={16} />
-                </span>
-              </label>
-
-              <label className="field">
-                <span className="field-label">Title document</span>
-                <span className="select-wrap">
-                  <select value={doc} onChange={(e) => setParam('doc', e.target.value)}>
-                    <option value="">Any document</option>
-                    {TITLE_DOCUMENTS.map((d) => (
-                      <option key={d} value={d}>
-                        {d}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chevron-down" size={16} />
-                </span>
-              </label>
-
-              <fieldset className="field field-fieldset">
-                <legend className="field-label">Minimum bedrooms</legend>
-                <div className="chip-row">
-                  {BED_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.value || 'any'}
-                      type="button"
-                      className={`filter-chip ${beds === opt.value ? 'is-active' : ''}`}
-                      aria-pressed={beds === opt.value}
-                      onClick={() => setParam('beds', opt.value)}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="drawer-note">
-                <p className="fine-print">
-                  Budget and keyword filters are set from the search bar and the home search dock. Filters apply as you
-                  choose them.
-                </p>
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="drawer-layer">
+            <motion.button
+              type="button"
+              className="drawer-backdrop"
+              aria-label="Close filters"
+              onClick={() => setDrawerOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+            />
+            <motion.aside
+              className="drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filter listings"
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
+            >
+              <div className="drawer-head">
+                <h2>Refine results</h2>
+                <motion.button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Close filters"
+                  onClick={() => setDrawerOpen(false)}
+                  whileTap={{ scale: 0.9 }}
+                  transition={SPRING_SNAPPY}
+                >
+                  <Icon name="close" size={20} />
+                </motion.button>
               </div>
-            </div>
-            <div className="drawer-foot">
-              <button type="button" className="btn btn-outline" onClick={resetAll}>
-                Reset filters
-              </button>
-              <button type="button" className="btn btn-primary" onClick={() => setDrawerOpen(false)}>
-                Show {filtered.length} {filtered.length === 1 ? 'property' : 'properties'}
-              </button>
-            </div>
-          </aside>
-        </div>
-      )}
+              <div className="drawer-body">
+                <label className="field">
+                  <span className="field-label">Location</span>
+                  <span className="select-wrap">
+                    <select value={location} onChange={(e) => setParam('location', e.target.value)}>
+                      <option value="">All locations</option>
+                      {LOCATIONS.map((loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chevron-down" size={16} />
+                  </span>
+                </label>
+
+                <label className="field">
+                  <span className="field-label">Property type</span>
+                  <span className="select-wrap">
+                    <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                      <option value="">All types</option>
+                      {CATEGORIES.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chevron-down" size={16} />
+                  </span>
+                </label>
+
+                <label className="field">
+                  <span className="field-label">Title document</span>
+                  <span className="select-wrap">
+                    <select value={doc} onChange={(e) => setParam('doc', e.target.value)}>
+                      <option value="">Any document</option>
+                      {TITLE_DOCUMENTS.map((d) => (
+                        <option key={d} value={d}>
+                          {d}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chevron-down" size={16} />
+                  </span>
+                </label>
+
+                <fieldset className="field field-fieldset">
+                  <legend className="field-label">Minimum bedrooms</legend>
+                  <div className="chip-row">
+                    {BED_OPTIONS.map((opt) => (
+                      <motion.button
+                        key={opt.value || 'any'}
+                        type="button"
+                        className={`filter-chip ${beds === opt.value ? 'is-active' : ''}`}
+                        aria-pressed={beds === opt.value}
+                        onClick={() => setParam('beds', opt.value)}
+                        whileTap={{ scale: 0.94 }}
+                        transition={SPRING_SNAPPY}
+                      >
+                        {opt.label}
+                      </motion.button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="drawer-note">
+                  <p className="fine-print">
+                    Budget and keyword filters are set from the search bar and the home search dock. Filters apply as you
+                    choose them.
+                  </p>
+                </div>
+              </div>
+              <div className="drawer-foot">
+                <ReactiveButton type="button" className="btn btn-outline" onClick={resetAll}>
+                  Reset filters
+                </ReactiveButton>
+                <ReactiveButton type="button" className="btn btn-primary" onClick={() => setDrawerOpen(false)}>
+                  Show {filtered.length} {filtered.length === 1 ? 'property' : 'properties'}
+                </ReactiveButton>
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

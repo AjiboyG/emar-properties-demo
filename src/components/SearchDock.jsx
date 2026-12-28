@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Icon from '../lib/icons.jsx';
 import { CATEGORIES, LOCATIONS } from '../data/store.js';
+import { ReactiveButton, SPRING_SNAPPY } from './Motion.jsx';
 
 const TABS = [
   { id: 'buy', label: 'Buy' },
@@ -69,18 +71,31 @@ export default function SearchDock() {
   return (
     <form className="search-dock" onSubmit={submit} aria-label="Find a property">
       <div className="dock-tabs" role="tablist" aria-label="Transaction type">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            className={`dock-tab ${tab === item.id ? 'is-active' : ''}`}
-            onClick={() => changeTab(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
+        {TABS.map((item) => {
+          const active = tab === item.id;
+          return (
+            <motion.button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              className={`dock-tab ${active ? 'is-active' : ''}`}
+              onClick={() => changeTab(item.id)}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
+            >
+              <span className="motion-btn-label">{item.label}</span>
+              {active && (
+                <motion.span
+                  layoutId="dock-tab-line"
+                  className="dock-tab-line"
+                  transition={SPRING_SNAPPY}
+                  aria-hidden="true"
+                />
+              )}
+            </motion.button>
+          );
+        })}
       </div>
       <div className="dock-fields">
         <label className="field">
@@ -124,10 +139,10 @@ export default function SearchDock() {
             <Icon name="chevron-down" size={16} />
           </span>
         </label>
-        <button type="submit" className="btn btn-primary dock-submit">
+        <ReactiveButton type="submit" className="btn btn-primary dock-submit">
           <Icon name="search" size={18} />
           <span>Search properties</span>
-        </button>
+        </ReactiveButton>
       </div>
     </form>
   );

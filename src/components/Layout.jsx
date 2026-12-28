@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import MobileTabBar from './MobileTabBar.jsx';
 import Icon from '../lib/icons.jsx';
 import { useStore } from '../data/store.js';
+import { EASE_EDITORIAL, SPRING_SNAPPY, ScrollProgressBar, ScrollReveal } from './Motion.jsx';
 
 export function DemoNotice({ inAdmin = false }) {
   const { settings } = useStore();
@@ -39,12 +41,17 @@ export function ScrollToTop() {
 export function PageHero({ eyebrow, title, intro, children }) {
   return (
     <section className="page-hero">
-      <div className="container">
+      <motion.div
+        className="container"
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.52, ease: EASE_EDITORIAL }}
+      >
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className="page-title">{title}</h1>
         {intro && <p className="page-intro">{intro}</p>}
         {children}
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -54,7 +61,7 @@ export function CtaBand() {
   return (
     <section className="section cta-section">
       <div className="container">
-        <div className="cta-band">
+        <ScrollReveal className="cta-band" y={24}>
           <div className="cta-band-copy">
             <p className="eyebrow eyebrow-light">Start a conversation</p>
             <h2 className="cta-title">Tell us what home should feel like.</h2>
@@ -64,16 +71,28 @@ export function CtaBand() {
             </p>
           </div>
           <div className="cta-band-actions">
-            <a href={`mailto:${settings.contact.email}`} className="btn btn-light">
+            <motion.a
+              href={`mailto:${settings.contact.email}`}
+              className="btn btn-light"
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.965 }}
+              transition={SPRING_SNAPPY}
+            >
               <Icon name="mail" size={18} />
               <span>Email an advisor</span>
-            </a>
-            <a href={`tel:${settings.contact.phone.replace(/[^\d+]/g, '')}`} className="btn btn-ghost-light">
+            </motion.a>
+            <motion.a
+              href={`tel:${settings.contact.phone.replace(/[^\d+]/g, '')}`}
+              className="btn btn-ghost-light"
+              whileHover={{ y: -2, scale: 1.015 }}
+              whileTap={{ scale: 0.965 }}
+              transition={SPRING_SNAPPY}
+            >
               <Icon name="phone" size={18} />
               <span>{settings.contact.phone}</span>
-            </a>
+            </motion.a>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );
@@ -83,6 +102,7 @@ export default function PublicLayout() {
   return (
     <div className="site">
       <ScrollToTop />
+      <ScrollProgressBar />
       <DemoNotice />
       <Header />
       <main id="main" className="site-main">

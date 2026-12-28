@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useStore } from '../data/store.js';
 import { formatMoney, formatPrice } from '../lib/format.js';
+import { SPRING_SNAPPY } from './Motion.jsx';
 
 const MODES = [
   { id: 'buy', label: 'Buy' },
@@ -70,18 +72,31 @@ export default function Estimator() {
     <div className="estimator">
       <div className="estimator-controls">
         <div className="seg-tabs" role="tablist" aria-label="Estimate type">
-          {MODES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={mode === item.id}
-              className={`seg-tab ${mode === item.id ? 'is-active' : ''}`}
-              onClick={() => setMode(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+          {MODES.map((item) => {
+            const active = mode === item.id;
+            return (
+              <motion.button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`seg-tab ${active ? 'is-active' : ''}`}
+                onClick={() => setMode(item.id)}
+                whileTap={{ scale: 0.95 }}
+                transition={SPRING_SNAPPY}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="estimator-tab-pill"
+                    className="seg-tab-pill"
+                    transition={SPRING_SNAPPY}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="motion-btn-label">{item.label}</span>
+              </motion.button>
+            );
+          })}
         </div>
 
         <label className="field">

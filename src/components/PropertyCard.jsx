@@ -1,17 +1,26 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Img from './Img.jsx';
 import Icon from '../lib/icons.jsx';
 import { useStore, toggleSaved } from '../data/store.js';
 import { formatPrice, listingPill, listingArea } from '../lib/format.js';
+import { EASE_EDITORIAL, SPRING_TACTILE, VIEWPORT_ONCE } from './Motion.jsx';
 
-export default function PropertyCard({ listing, variant = 'grid' }) {
+export default function PropertyCard({ listing, variant = 'grid', index = 0 }) {
   const { saved, ui, settings } = useStore();
   const isSaved = saved.includes(listing.id);
   const pill = listingPill(listing);
   const href = `/listings/${listing.id}`;
 
   return (
-    <article className={`pcard pcard-${variant}`}>
+    <motion.article
+      className={`pcard pcard-${variant}`}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.5, delay: Math.min(index % 6, 5) * 0.045, ease: EASE_EDITORIAL }}
+      whileTap={{ scale: 0.992 }}
+    >
       <div className="pcard-media">
         <Img
           src={listing.photos[0]}
@@ -21,16 +30,20 @@ export default function PropertyCard({ listing, variant = 'grid' }) {
         />
         <span className="pcard-media-scrim" aria-hidden="true" />
         <span className={`pill pill-${pill.tone}`}>{pill.label}</span>
-        <button
+        <motion.button
           type="button"
           className={`save-btn ${isSaved ? 'is-saved' : ''}`}
           aria-pressed={isSaved}
           aria-label={isSaved ? `Remove ${listing.title} from saved shortlist` : `Save ${listing.title} to shortlist`}
           title={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
           onClick={() => toggleSaved(listing.id)}
+          whileHover={{ scale: 1.09 }}
+          whileTap={{ scale: 0.84 }}
+          animate={isSaved ? { scale: [1, 1.22, 0.96, 1] } : { scale: 1 }}
+          transition={SPRING_TACTILE}
         >
           <Icon name="heart" size={18} filled={isSaved} />
-        </button>
+        </motion.button>
         {listing.titleDocument && (
           <span className="pcard-doc-tag" aria-label={`Title document: ${listing.titleDocument}`}>
             {listing.titleDocument}
@@ -109,6 +122,6 @@ export default function PropertyCard({ listing, variant = 'grid' }) {
           </div>
         )}
       </div>
-    </article>
+    </motion.article>
   );
 }

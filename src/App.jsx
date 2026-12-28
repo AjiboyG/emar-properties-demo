@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import PublicLayout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Listings from './pages/Listings.jsx';
@@ -21,8 +22,9 @@ const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 
 export default function App() {
   return (
-    <BrowserRouter basename={basename}>
-      <Routes>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter basename={basename}>
+        <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/listings" element={<Listings />} />
@@ -45,7 +47,8 @@ export default function App() {
             <Route path="data" element={<AdminData />} />
           </Route>
         </Route>
-      </Routes>
-    </BrowserRouter>
+        </Routes>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }

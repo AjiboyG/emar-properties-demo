@@ -56,7 +56,7 @@ export default function CurrencySwitch({ label = 'Display currency' }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={menuId}
-        title={`Change currency (${current.name})`}
+        title={current.name}
         onClick={() => setOpen((v) => !v)}
         whileHover={{ y: -1 }}
         whileTap={{ scale: 0.94 }}
@@ -82,18 +82,18 @@ export default function CurrencySwitch({ label = 'Display currency' }) {
             className="currency-menu"
             role="listbox"
             aria-label={label}
-            initial={{ opacity: 0, y: -6, scale: 0.96 }}
+            initial={{ opacity: 0, y: -5, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.96 }}
-            transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
+            exit={{ opacity: 0, y: -5, scale: 0.94 }}
+            transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
           >
             {CURRENCIES.map((code) => {
               const meta = CURRENCY_META[code] || { symbol: CURRENCY_SYMBOLS[code] || '₦', name: code };
               const active = ui.currency === code;
               const rateNote =
                 code === 'NGN'
-                  ? 'Base currency'
-                  : `₦${Number(settings.rates[code]).toLocaleString('en-US')} per ${meta.symbol}1`;
+                  ? meta.name
+                  : `${meta.name} (₦${Number(settings.rates[code]).toLocaleString('en-US')} / ${meta.symbol}1)`;
 
               return (
                 <li key={code} role="presentation">
@@ -101,23 +101,16 @@ export default function CurrencySwitch({ label = 'Display currency' }) {
                     type="button"
                     role="option"
                     aria-selected={active}
+                    aria-label={rateNote}
+                    title={rateNote}
                     className={`currency-option ${active ? 'is-active' : ''}`}
                     onClick={() => selectCurrency(code)}
-                    whileTap={{ scale: 0.98 }}
+                    whileTap={{ scale: 0.92 }}
                     transition={SPRING_SNAPPY}
                   >
                     <span className="currency-option-icon" aria-hidden="true">
                       {meta.symbol}
                     </span>
-                    <span className="currency-option-copy">
-                      <strong>{meta.name}</strong>
-                      <small>{rateNote}</small>
-                    </span>
-                    {active && (
-                      <span className="currency-option-check" aria-hidden="true">
-                        <Icon name="check" size={15} />
-                      </span>
-                    )}
                   </motion.button>
                 </li>
               );

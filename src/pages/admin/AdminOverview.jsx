@@ -3,6 +3,7 @@ import Icon from '../../lib/icons.jsx';
 import { StatusBadge } from './AdminUi.jsx';
 import { useStore } from '../../data/store.js';
 import { formatDate, formatDateTime, formatPrice } from '../../lib/format.js';
+import { EASE_EDITORIAL, MotionRouterLink, ReactiveLink, SPRING_SNAPPY, StaggerGrid } from '../../components/Motion.jsx';
 
 function isThisWeek(iso) {
   if (!iso) return false;
@@ -66,28 +67,43 @@ export default function AdminOverview() {
           <p className="admin-sub">A live view of the showcase. Every change here updates the public pages at once.</p>
         </div>
         <div className="admin-head-actions">
-          <Link to="/admin/listings/new" className="btn btn-primary btn-sm">
+          <ReactiveLink to="/admin/listings/new" className="btn btn-primary btn-sm">
             <Icon name="plus" size={17} />
             <span>Add listing</span>
-          </Link>
-          <Link to="/admin/enquiries" className="btn btn-outline btn-sm">
+          </ReactiveLink>
+          <ReactiveLink to="/admin/enquiries" className="btn btn-outline btn-sm">
             <span>Open enquiries</span>
-          </Link>
+          </ReactiveLink>
         </div>
       </header>
 
-      <section className="stat-cards" aria-label="Key numbers">
+      <StaggerGrid as="section" className="stat-cards" aria-label="Key numbers" stagger={0.055}>
         {stats.map((stat) => (
-          <Link key={stat.label} to={stat.to} className="stat-card">
+          <MotionRouterLink
+            key={stat.label}
+            to={stat.to}
+            className="stat-card"
+            variants={{
+              hidden: { opacity: 0, y: 16 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                transition: { duration: 0.45, ease: EASE_EDITORIAL },
+              },
+            }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            transition={SPRING_SNAPPY}
+          >
             <span className="stat-icon">
               <Icon name={stat.icon} size={20} />
             </span>
             <span className="stat-value">{stat.value}</span>
             <span className="stat-label">{stat.label}</span>
             <span className="stat-note">{stat.note}</span>
-          </Link>
+          </MotionRouterLink>
         ))}
-      </section>
+      </StaggerGrid>
 
       <div className="admin-overview-grid">
         <section className="admin-card" aria-labelledby="viewed-title">

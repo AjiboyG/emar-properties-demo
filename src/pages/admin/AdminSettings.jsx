@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Icon from '../../lib/icons.jsx';
+import { ReactiveButton } from '../../components/Motion.jsx';
 import { AdminToast, useToast } from './AdminUi.jsx';
 import { updateSettings, useStore } from '../../data/store.js';
 import { isValidEmail } from '../../lib/format.js';
@@ -309,13 +310,13 @@ export default function AdminSettings() {
               <h2 className="admin-card-title">Save or discard</h2>
               <p className="admin-card-sub">Nothing changes on the public site until you save.</p>
               <div className="settings-actions">
-                <button type="submit" className="btn btn-primary btn-block">
+                <ReactiveButton type="submit" className="btn btn-primary btn-block">
                   <Icon name="check" size={17} />
                   <span>Save settings</span>
-                </button>
-                <button type="button" className="btn btn-outline btn-block" onClick={discard}>
+                </ReactiveButton>
+                <ReactiveButton type="button" className="btn btn-outline btn-block" onClick={discard}>
                   Discard changes
-                </button>
+                </ReactiveButton>
               </div>
               <p className="fine-print">
                 Settings are stored in this browser with the rest of the demo data. Use the Data page to export a backup

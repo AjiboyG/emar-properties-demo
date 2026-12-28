@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import Img from '../../components/Img.jsx';
 import Icon from '../../lib/icons.jsx';
 import { AdminToast, ConfirmDialog, StatusBadge, useToast } from './AdminUi.jsx';
@@ -11,10 +12,11 @@ import {
   useStore,
 } from '../../data/store.js';
 import { MARKET_STATUSES } from '../../data/seed.js';
-import { formatPrice } from '../../lib/format.js';
+import { formatPrice, listingArea } from '../../lib/format.js';
+import { EASE_EDITORIAL, ReactiveButton, ReactiveLink, SPRING_SNAPPY, VIEWPORT_ONCE } from '../../components/Motion.jsx';
 
 const STATUS_FILTERS = [
-  { id: 'all', label: 'All listings' },
+  { id: 'all', label: 'All' },
   { id: 'live', label: 'Live' },
   { id: 'draft', label: 'Draft' },
   { id: 'sold', label: 'Sold' },
@@ -103,10 +105,10 @@ export default function AdminListings() {
           </p>
         </div>
         <div className="admin-head-actions">
-          <Link to="/admin/listings/new" className="btn btn-primary btn-sm">
+          <ReactiveLink to="/admin/listings/new" className="btn btn-primary btn-sm">
             <Icon name="plus" size={17} />
             <span>Add listing</span>
-          </Link>
+          </ReactiveLink>
         </div>
       </header>
 
@@ -124,8 +126,8 @@ export default function AdminListings() {
         </div>
       )}
 
-      <div className="admin-toolbar">
-        <label className="search-box search-box-sm">
+      <div className="admin-toolbar-stack">
+        <label className="search-box">
           <Icon name="search" size={18} />
           <input
             type="search"
@@ -135,23 +137,40 @@ export default function AdminListings() {
             aria-label="Search listings"
           />
         </label>
-        <label className="sort-field">
-          <span className="sort-label">Status</span>
-          <span className="select-wrap select-wrap-sm">
-            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status">
-              {STATUS_FILTERS.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.label} ({counts[f.id]})
-                </option>
-              ))}
-            </select>
-            <Icon name="chevron-down" size={15} />
-          </span>
-        </label>
+
+        <div className="admin-filter-grid" role="group" aria-label="Filter listings by status">
+          {STATUS_FILTERS.map((f) => {
+            const active = statusFilter === f.id;
+            return (
+              <motion.button
+                key={f.id}
+                type="button"
+                className={`filter-chip ${active ? 'is-active' : ''}`}
+                aria-pressed={active}
+                onClick={() => setStatusFilter(f.id)}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                transition={SPRING_SNAPPY}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="admin-listings-filter-bg"
+                    className="type-chip-bg"
+                    transition={SPRING_SNAPPY}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="motion-btn-label">
+                  {f.label} <span className="admin-chip-count">{counts[f.id]}</span>
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="admin-card admin-card-flush">
-        {filtered.length === 0 ? (
+      {filtered.length === 0 ? (
+        <div className="admin-card">
           <div className="admin-empty-block">
             <p className="admin-empty">
               {listings.length === 0
@@ -159,7 +178,7 @@ export default function AdminListings() {
                 : 'No listings match this search and status filter.'}
             </p>
             {(search || statusFilter !== 'all') && (
-              <button
+              <ReactiveButton
                 type="button"
                 className="btn btn-outline btn-sm"
                 onClick={() => {
@@ -168,119 +187,115 @@ export default function AdminListings() {
                 }}
               >
                 Clear search and filter
-              </button>
+              </ReactiveButton>
             )}
           </div>
-        ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th scope="col">Property</th>
-                  <th scope="col">Location</th>
-                  <th scope="col">Price</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Market</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((listing) => (
-                  <tr key={listing.id}>
-                    <td>
-                      <div className="admin-prop">
-                        <span className="admin-prop-thumb">
-                          <Img src={listing.photos[0]} alt="" width={180} />
-                        </span>
-                        <div>
-                          <Link to={`/admin/listings/${listing.id}/edit`} className="admin-prop-title">
-                            {listing.title}
-                          </Link>
-                          <span className="admin-prop-meta">
-                            {listing.id} · {listing.type || 'Type not set'}
-                            {listing.featured ? ' · Featured' : ''}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="admin-cell-main">{listing.location || 'Not set'}</span>
-                      <span className="admin-cell-sub">{listing.subArea}</span>
-                    </td>
-                    <td>
-                      <span className="admin-cell-main">
-                        {listing.price > 0 ? formatPrice(listing, ui.currency, settings.rates) : 'Not set'}
-                      </span>
-                      <span className="admin-cell-sub">{listing.transaction === 'sale' ? 'For sale' : listing.transaction === 'rent' ? 'For rent' : 'Shortlet'}</span>
-                    </td>
-                    <td>
-                      <StatusBadge status={listing.status} label={listing.status === 'live' ? 'Live' : 'Draft'} />
-                    </td>
-                    <td>
-                      <span className="select-wrap select-wrap-xs">
-                        <select
-                          value={listing.marketStatus}
-                          aria-label={`Market status for ${listing.title}`}
-                          onChange={(e) => changeMarket(listing, e.target.value)}
-                        >
-                          {MARKET_STATUSES.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.label}
-                            </option>
-                          ))}
-                        </select>
-                        <Icon name="chevron-down" size={14} />
-                      </span>
-                    </td>
-                    <td>
-                      <div className="admin-actions">
-                        <Link
-                          to={`/admin/listings/${listing.id}/edit`}
-                          className="icon-btn"
-                          title="Edit listing"
-                          aria-label={`Edit ${listing.title}`}
-                        >
-                          <Icon name="edit" size={18} />
-                        </Link>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          title="Duplicate listing"
-                          aria-label={`Duplicate ${listing.title}`}
-                          onClick={() => handleDuplicate(listing)}
-                        >
-                          <Icon name="copy" size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          title={listing.status === 'live' ? 'Hide from public site (move to draft)' : 'Publish on public site'}
-                          aria-label={listing.status === 'live' ? `Hide ${listing.title} from the public site` : `Publish ${listing.title}`}
-                          onClick={() => togglePublish(listing)}
-                        >
-                          <Icon name={listing.status === 'live' ? 'eye-off' : 'eye'} size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn icon-btn-danger"
-                          title="Delete listing"
-                          aria-label={`Delete ${listing.title}`}
-                          onClick={() => setConfirmId(listing.id)}
-                        >
-                          <Icon name="trash" size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="admin-listings-grid">
+          {filtered.map((listing, idx) => (
+            <motion.article
+              key={listing.id}
+              className="admin-listing-card"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.42, delay: Math.min(idx % 6, 5) * 0.04, ease: EASE_EDITORIAL }}
+            >
+              <Link to={`/admin/listings/${listing.id}/edit`} className="admin-lcard-media">
+                <Img src={listing.photos[0]} alt={listing.title} width={640} className="admin-lcard-img" />
+                <span className="pcard-media-scrim" aria-hidden="true" />
+                <span className="admin-lcard-badges">
+                  <StatusBadge status={listing.status} label={listing.status === 'live' ? 'Live' : 'Draft'} />
+                  {listing.featured && <span className="admin-featured-pill">Featured</span>}
+                </span>
+                <span className="admin-lcard-ref">{listing.id}</span>
+              </Link>
+
+              <div className="admin-lcard-body">
+                <p className="admin-lcard-loc">
+                  <Icon name="pin" size={13} />
+                  <span>{listingArea(listing) || 'Location not set'}</span>
+                </p>
+                <h2 className="admin-lcard-title">
+                  <Link to={`/admin/listings/${listing.id}/edit`}>{listing.title}</Link>
+                </h2>
+                <p className="admin-lcard-price">
+                  {listing.price > 0 ? formatPrice(listing, ui.currency, settings.rates) : 'Price not set'}
+                </p>
+                <p className="admin-lcard-meta">
+                  {listing.type || 'Type not set'} ·{' '}
+                  {listing.transaction === 'sale' ? 'For sale' : listing.transaction === 'rent' ? 'For rent' : 'Shortlet'}
+                </p>
+
+                <div className="admin-lcard-controls">
+                  <span className="select-wrap select-wrap-xs admin-lcard-market">
+                    <select
+                      value={listing.marketStatus}
+                      aria-label={`Market status for ${listing.title}`}
+                      onChange={(e) => changeMarket(listing, e.target.value)}
+                    >
+                      {MARKET_STATUSES.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                    <Icon name="chevron-down" size={14} />
+                  </span>
+
+                  <div className="admin-lcard-actions">
+                    <Link
+                      to={`/admin/listings/${listing.id}/edit`}
+                      className="icon-btn"
+                      title="Edit listing"
+                      aria-label={`Edit ${listing.title}`}
+                    >
+                      <Icon name="edit" size={16} />
+                    </Link>
+                    <motion.button
+                      type="button"
+                      className="icon-btn"
+                      title="Duplicate listing"
+                      aria-label={`Duplicate ${listing.title}`}
+                      onClick={() => handleDuplicate(listing)}
+                      whileTap={{ scale: 0.88 }}
+                      transition={SPRING_SNAPPY}
+                    >
+                      <Icon name="copy" size={16} />
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      className="icon-btn"
+                      title={listing.status === 'live' ? 'Hide from public site (move to draft)' : 'Publish on public site'}
+                      aria-label={listing.status === 'live' ? `Hide ${listing.title} from the public site` : `Publish ${listing.title}`}
+                      onClick={() => togglePublish(listing)}
+                      whileTap={{ scale: 0.88 }}
+                      transition={SPRING_SNAPPY}
+                    >
+                      <Icon name={listing.status === 'live' ? 'eye-off' : 'eye'} size={16} />
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      className="icon-btn icon-btn-danger"
+                      title="Delete listing"
+                      aria-label={`Delete ${listing.title}`}
+                      onClick={() => setConfirmId(listing.id)}
+                      whileTap={{ scale: 0.88 }}
+                      transition={SPRING_SNAPPY}
+                    >
+                      <Icon name="trash" size={16} />
+                    </motion.button>
+                  </div>
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      )}
 
       <p className="fine-print admin-footnote">
-        Showing {filtered.length} of {listings.length} listings. Price column in {ui.currency}; edit to change the
+        Showing {filtered.length} of {listings.length} listings. Prices shown in {ui.currency}; edit to change the
         underlying Naira price.
       </p>
 

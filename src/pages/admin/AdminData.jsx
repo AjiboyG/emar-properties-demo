@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Icon from '../../lib/icons.jsx';
+import { ReactiveButton, StaggerGrid, StaggerItem } from '../../components/Motion.jsx';
 import { AdminToast, ConfirmDialog, useToast } from './AdminUi.jsx';
 import { exportData, importData, resetData, useStore } from '../../data/store.js';
 import { ENQUIRY_STATUSES } from '../../data/seed.js';
@@ -102,32 +103,32 @@ export default function AdminData() {
         </div>
       </header>
 
-      <section className="stat-cards stat-cards-4" aria-label="Stored data summary">
-        <div className="stat-card stat-card-static">
+      <StaggerGrid as="section" className="stat-cards stat-cards-4" aria-label="Stored data summary">
+        <StaggerItem className="stat-card stat-card-static">
           <span className="stat-value">{listings.length}</span>
           <span className="stat-label">Listings stored</span>
           <span className="stat-note">
             {live} live, {drafts} draft
           </span>
-        </div>
-        <div className="stat-card stat-card-static">
+        </StaggerItem>
+        <StaggerItem className="stat-card stat-card-static">
           <span className="stat-value">{enquiries.length}</span>
           <span className="stat-label">Enquiries stored</span>
           <span className="stat-note">
             {enquiries.filter((e) => ENQUIRY_STATUSES.some((s) => s.id === e.status && e.status === 'new')).length} new
           </span>
-        </div>
-        <div className="stat-card stat-card-static">
+        </StaggerItem>
+        <StaggerItem className="stat-card stat-card-static">
           <span className="stat-value">{saved.length}</span>
           <span className="stat-label">Saved shortlist items</span>
           <span className="stat-note">In this browser</span>
-        </div>
-        <div className="stat-card stat-card-static">
+        </StaggerItem>
+        <StaggerItem className="stat-card stat-card-static">
           <span className="stat-value">{viewTotal}</span>
           <span className="stat-label">Recorded listing views</span>
           <span className="stat-note">Across all listings</span>
-        </div>
-      </section>
+        </StaggerItem>
+      </StaggerGrid>
 
       <div className="data-grid">
         <section className="admin-card">
@@ -139,10 +140,10 @@ export default function AdminData() {
             Download one JSON file containing listings, enquiries, saved shortlist, view counts, settings and rates. Use
             it as a backup or as the starting point for a real backend.
           </p>
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleExport}>
+          <ReactiveButton type="button" className="btn btn-primary btn-sm" onClick={handleExport}>
             <Icon name="download" size={17} />
             <span>Download JSON backup</span>
-          </button>
+          </ReactiveButton>
         </section>
 
         <section className="admin-card">
@@ -185,12 +186,12 @@ export default function AdminData() {
                 {enquiries.length} enquiries currently stored.
               </p>
               <div className="btn-row">
-                <button type="button" className="btn btn-primary btn-sm" onClick={confirmImport}>
+                <ReactiveButton type="button" className="btn btn-primary btn-sm" onClick={confirmImport}>
                   Import and replace
-                </button>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => setPendingImport(null)}>
+                </ReactiveButton>
+                <ReactiveButton type="button" className="btn btn-outline btn-sm" onClick={() => setPendingImport(null)}>
                   Cancel
-                </button>
+                </ReactiveButton>
               </div>
             </div>
           )}
@@ -205,10 +206,14 @@ export default function AdminData() {
             Restore the original 20 listings, six sample enquiries, three saved homes and default settings. Anything you
             have added or changed in this browser will be lost.
           </p>
-          <button type="button" className="btn btn-outline btn-sm btn-danger-outline" onClick={() => setResetOpen(true)}>
+          <ReactiveButton
+            type="button"
+            className="btn btn-outline btn-sm btn-danger-outline"
+            onClick={() => setResetOpen(true)}
+          >
             <Icon name="database" size={17} />
             <span>Reset demo data</span>
-          </button>
+          </ReactiveButton>
         </section>
       </div>
 
